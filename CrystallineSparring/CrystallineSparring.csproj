@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>DevilBike</Author>
+    <Name>Crystalline Sparring</Name>
+    <Punchline>Walks you onto the Tactical Crystal in Crystalline Conflict custom matches.</Punchline>
+    <Description>In a Crystalline Conflict custom match, walks your character onto the Tactical Crystal with vnavmesh and keeps you there. Combat is left to Rotation Solver Reborn, which you turn on yourself.
+
+It does nothing in casual or ranked Crystalline Conflict, and it switches off when you leave the match.</Description>
+    <RepoUrl>https://github.com/DevilBike/CrystallineSparring</RepoUrl>
+    <Tags>pvp;crystal;vnavmesh;custom-match</Tags>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>

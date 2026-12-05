@@ -1,0 +1,26 @@
+[
+  {
+    "Author": "DevilBike",
+    "Name": "Crystalline Sparring",
+    "Punchline": "Walks you onto the Tactical Crystal in Crystalline Conflict custom matches.",
+    "Description": "In a Crystalline Conflict custom match, walks your character onto the Tactical Crystal with vnavmesh and keeps you there. Combat is left to Rotation Solver Reborn, which you turn on yourself.\n\nIt does nothing in casual or ranked Crystalline Conflict, and it switches off when you leave the match.",
+    "InternalName": "CrystallineSparring",
+    "AssemblyVersion": "0.1.0.0",
+    "RepoUrl": "https://github.com/DevilBike/CrystallineSparring",
+    "ApplicableVersion": "any",
+    "Tags": [
+      "pvp",
+      "crystal",
+      "vnavmesh",
+      "custom-match"
+    ],
+    "DalamudApiLevel": 15,
+    "DownloadLinkInstall": "https://github.com/DevilBike/CrystallineSparring/releases/download/v0.1.0.0/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/DevilBike/CrystallineSparring/releases/download/v0.1.0.0/latest.zip",
+    "DownloadCount": 0,
+    "LastUpdate": 1764973200,
+    "IconUrl": "",
+    "IsHide": false,
+    "IsTestingExclusive": false
+  }
+]

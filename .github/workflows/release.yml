@@ -1,0 +1,74 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download Dalamud
+        run: |
+          Invoke-WebRequest -Uri https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile dalamud.zip
+          Expand-Archive -Force dalamud.zip "$env:AppData\XIVLauncher\addon\Hooks\dev"
+
+      - name: Build
+        run: dotnet build CrystallineSparring/CrystallineSparring/CrystallineSparring.csproj --configuration Release
+
+      - name: Collect package
+        run: |
+          New-Item -ItemType Directory -Force -Path artifact | Out-Null
+          Copy-Item CrystallineSparring/CrystallineSparring/bin/Release/CrystallineSparring/latest.zip artifact/latest.zip
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifact/latest.zip
+          name: Crystalline Sparring ${{ github.ref_name }}
+          generate_release_notes: true
+
+      - name: Update repo.json
+        run: |
+          $manifest = Get-Content CrystallineSparring/CrystallineSparring/bin/Release/CrystallineSparring.json -Raw | ConvertFrom-Json
+          $download = "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/latest.zip"
+          $entry = [ordered]@{
+            Author             = $manifest.Author
+            Name               = $manifest.Name
+            Punchline          = $manifest.Punchline
+            Description        = $manifest.Description
+            InternalName       = $manifest.InternalName
+            AssemblyVersion    = $manifest.AssemblyVersion
+            RepoUrl            = "https://github.com/${{ github.repository }}"
+            ApplicableVersion  = "any"
+            Tags               = @($manifest.Tags)
+            DalamudApiLevel    = $manifest.DalamudApiLevel
+            DownloadLinkInstall = $download
+            DownloadLinkUpdate  = $download
+            DownloadCount      = 0
+            LastUpdate         = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            IconUrl            = ""
+            IsHide             = $false
+            IsTestingExclusive = $false
+          }
+          @($entry) | ConvertTo-Json -Depth 5 | Set-Content repo.json -Encoding utf8
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add repo.json
+          git commit -m "repo.json: ${{ github.ref_name }}"
+          git push origin main

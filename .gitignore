@@ -24,14 +24,7 @@ local.properties
 .env
 .env.*
 
-# Build output (uncomment the ones this project uses)
-# node_modules/
-# dist/
-# build/
-# out/
-# bin/
-# obj/
-# target/
-# __pycache__/
-# .gradle/
-# .kotlin/
+# Build output
+bin/
+obj/
+artifact/
