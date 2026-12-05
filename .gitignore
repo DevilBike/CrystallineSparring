@@ -1,0 +1,37 @@
+# OS noise
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editors
+.idea/
+.vs/
+*.iml
+.vscode/
+
+# Logs and local state
+*.log
+*.tmp
+.tmp/
+
+# Secrets - never commit these
+*.jks
+*.keystore
+*.p12
+*.dpapi
+keystore.properties
+local.properties
+.env
+.env.*
+
+# Build output (uncomment the ones this project uses)
+# node_modules/
+# dist/
+# build/
+# out/
+# bin/
+# obj/
+# target/
+# __pycache__/
+# .gradle/
+# .kotlin/

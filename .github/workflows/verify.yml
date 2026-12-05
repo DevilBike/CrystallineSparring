@@ -1,0 +1,29 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    name: repository hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Required files exist
+        run: |
+          for f in README.md HANDOFF.md AGENTS.md; do
+            test -f "$f" || { echo "missing $f"; exit 1; }
+          done
+          echo "required files present"
+      - name: Reject obvious secrets
+        run: |
+          if git grep -nEI '(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' -- . ':!*.md' ':!docs/**'; then
+            echo "::error::possible secret in the tree"
+            exit 1
+          fi
+          echo "no obvious secrets"
