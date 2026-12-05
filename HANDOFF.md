@@ -4,8 +4,12 @@ Last updated: 2026-12-05 by agent
 
 ## State
 
-- Working: builds clean against Dalamud API 15 (.NET 10); `latest.zip` produced locally; repo.json generated.
-- Not working / unverified: nothing has been run inside the game yet. vnavmesh IPC names were read out of the installed `vnavmesh.dll` (1.2.3.15), not exercised.
+- Working: builds clean against Dalamud API 15 (.NET 10), in CI and locally. `v0.1.0.0` is tagged and
+  released with `latest.zip`; `repo.json` on `main` points at that asset, so the custom-repository URL
+  is live.
+- Not working / unverified: nothing has been run inside the game. The vnavmesh IPC names were read out
+  of the installed `vnavmesh.dll` (1.2.3.15) and the build accepts the signatures, but no call has
+  been made at runtime.
 - Last real-surface test: none — no in-game custom match run.
 
 ## Run it
@@ -42,5 +46,9 @@ In game: add `https://raw.githubusercontent.com/DevilBike/CrystallineSparring/ma
 
 | Date | What was run | Result |
 |---|---|---|
-| 2026-12-05 | `dotnet build ... -c Release` (SDK 10.0.403, Dalamud 15.0.4.2) | 0 errors, 0 warnings |
+| 2026-12-05 | `dotnet build CrystallineSparring/CrystallineSparring.csproj -c Release` (SDK 10.0.403, Dalamud 15.0.4.2) | 0 errors, 0 warnings |
 | 2026-12-05 | vnavmesh IPC names read from `vnavmesh.dll` 1.2.3.15 | all four calls present |
+| 2026-12-05 | GitHub Actions `build` run 47577818926 | success, 44 s |
+| 2026-12-05 | GitHub Actions `release` run 47577824416 on `v0.1.0.0` | success, 44 s; asset `latest.zip` |
+| 2026-12-05 | downloaded the release asset | 23,091 bytes; `CrystallineSparring.dll` + `.json` (AssemblyVersion 0.1.0.0, ApiLevel 15) |
+| 2026-12-05 | fetched `https://raw.githubusercontent.com/DevilBike/CrystallineSparring/main/repo.json` | HTTP 200; DownloadLinkInstall matches the release asset |
