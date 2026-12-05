@@ -29,12 +29,12 @@ jobs:
           Expand-Archive -Force dalamud.zip "$env:AppData\XIVLauncher\addon\Hooks\dev"
 
       - name: Build
-        run: dotnet build CrystallineSparring/CrystallineSparring/CrystallineSparring.csproj --configuration Release
+        run: dotnet build CrystallineSparring/CrystallineSparring.csproj --configuration Release
 
       - name: Collect package
         run: |
           New-Item -ItemType Directory -Force -Path artifact | Out-Null
-          Copy-Item CrystallineSparring/CrystallineSparring/bin/Release/CrystallineSparring/latest.zip artifact/latest.zip
+          Copy-Item CrystallineSparring/bin/Release/CrystallineSparring/latest.zip artifact/latest.zip
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
@@ -45,7 +45,7 @@ jobs:
 
       - name: Update repo.json
         run: |
-          $manifest = Get-Content CrystallineSparring/CrystallineSparring/bin/Release/CrystallineSparring.json -Raw | ConvertFrom-Json
+          $manifest = Get-Content CrystallineSparring/bin/Release/CrystallineSparring.json -Raw | ConvertFrom-Json
           $download = "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/latest.zip"
           $entry = [ordered]@{
             Author             = $manifest.Author

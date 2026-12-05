@@ -40,10 +40,10 @@ the crystal must move before the path is recalculated (default 2.5 y).
 ## Build
 
 ```powershell
-dotnet build CrystallineSparring/CrystallineSparring/CrystallineSparring.csproj -c Release
+dotnet build CrystallineSparring/CrystallineSparring.csproj -c Release
 ```
 
-The package lands in `CrystallineSparring/CrystallineSparring/bin/Release/CrystallineSparring/latest.zip`.
+The package lands in `CrystallineSparring/bin/Release/CrystallineSparring/latest.zip`.
 A local build needs Dalamud's assemblies in `%APPDATA%\XIVLauncher\addon\Hooks\dev` (installing
 XIVLauncher once is enough) and the .NET 10 SDK.
 

@@ -27,12 +27,12 @@ jobs:
           Expand-Archive -Force dalamud.zip "$env:AppData\XIVLauncher\addon\Hooks\dev"
 
       - name: Build
-        run: dotnet build CrystallineSparring/CrystallineSparring/CrystallineSparring.csproj --configuration Release
+        run: dotnet build CrystallineSparring/CrystallineSparring.csproj --configuration Release
 
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
           name: CrystallineSparring
-          path: CrystallineSparring/CrystallineSparring/bin/Release/CrystallineSparring/latest.zip
+          path: CrystallineSparring/bin/Release/CrystallineSparring/latest.zip
           if-no-files-found: error
           retention-days: 7

@@ -14,8 +14,8 @@ Read `HANDOFF.md` first. It has the current state; this file has the rules.
 
 ```powershell
 # build (needs .NET 10 SDK and Dalamud in %APPDATA%\XIVLauncher\addon\Hooks\dev)
-dotnet build CrystallineSparring/CrystallineSparring/CrystallineSparring.csproj -c Release
-# output package: CrystallineSparring/CrystallineSparring/bin/Release/CrystallineSparring/latest.zip
+dotnet build CrystallineSparring/CrystallineSparring.csproj -c Release
+# output package: CrystallineSparring/bin/Release/CrystallineSparring/latest.zip
 
 # release: tag, push, the workflow publishes latest.zip and rewrites repo.json
 git tag v0.1.0.0; git push origin v0.1.0.0

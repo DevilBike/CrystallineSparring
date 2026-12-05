@@ -11,8 +11,8 @@ Last updated: 2026-12-05 by agent
 ## Run it
 
 ```powershell
-dotnet build CrystallineSparring/CrystallineSparring/CrystallineSparring.csproj -c Release
-# package: CrystallineSparring/CrystallineSparring/bin/Release/CrystallineSparring/latest.zip
+dotnet build CrystallineSparring/CrystallineSparring.csproj -c Release
+# package: CrystallineSparring/bin/Release/CrystallineSparring/latest.zip
 ```
 
 In game: add `https://raw.githubusercontent.com/DevilBike/CrystallineSparring/main/repo.json` under
