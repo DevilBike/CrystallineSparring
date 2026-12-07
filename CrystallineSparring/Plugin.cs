@@ -28,6 +28,7 @@ public sealed class Plugin : IDalamudPlugin
     public BotController Bot { get; }
     public QueueRunner Queue { get; }
     public RotationControl Rotation { get; }
+    public LifestreamBridge Lifestream { get; }
     public MainWindow MainWindow { get; }
 
     public readonly WindowSystem WindowSystem = new("CrystallineSparring");
@@ -41,7 +42,8 @@ public sealed class Plugin : IDalamudPlugin
         Nav = new VNavmesh(PluginInterface, Log);
         Bot = new BotController(Configuration, Gate, Nav, ObjectTable, Log);
         Rotation = new RotationControl(CommandManager, Log);
-        Queue = new QueueRunner(Configuration, Gate, Bot, Rotation, DataManager, GameGui, Condition, Log);
+        Lifestream = new LifestreamBridge(PluginInterface, Log);
+        Queue = new QueueRunner(Configuration, Gate, Bot, Rotation, Lifestream, DataManager, GameGui, Condition, Log);
 
         MainWindow = new MainWindow(this);
         WindowSystem.AddWindow(MainWindow);

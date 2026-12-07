@@ -33,6 +33,14 @@ Or press **Queue and play** in the window. The window shows what the queue is do
 queueing for, the current territory and its intended-use flag, whether the crystal was found, and the
 state of the walking loop.
 
+### Limits and between-match behaviour
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Stop after N matches | 0 (no limit) | Stops the queue after N matches. The count survives a plugin reload; **Reset count** clears it. |
+| Retire to the inn between matches | off | After each match, sends Lifestream `/li inn` and waits for it to finish before queueing again. Needs Lifestream installed. |
+| Stop at PvP series rank | off | Stops once the PvP Series Malmstone rank reaches the target, read from the game's PvP profile. |
+
 ### How the automation fits together
 
 1. **Queue** — the plugin calls the contents finder directly (`QueueDuties` on the queue info), no UI
@@ -42,8 +50,8 @@ state of the walking loop.
 3. **Combat** — the plugin sends `/rotation Off` then `/rotation PvP` when the match starts, and
    `/rotation Off` when it ends. RSR ignores *plugin IPC* state changes in PvP, but its own chat command
    still works, so no fork or patch of RSR is needed.
-4. **Repeat** — when the territory leaves the match, the bot stops, RSR stops, and the queue starts
-   again.
+4. **Repeat** — when the territory leaves the match, the bot stops, RSR stops, and (if enabled) Lifestream
+   takes the character to the inn before the queue starts again.
 
 ### Settings
 
@@ -72,8 +80,9 @@ needs the .NET 10 SDK and Dalamud's assemblies in `%APPDATA%\XIVLauncher\addon\H
 | File | What it does |
 |---|---|
 | `MatchGate.cs` | Reads the territory's `TerritoryIntendedUse`: 37 custom, 28 casual/ranked |
-| `QueueRunner.cs` | Queues, accepts the pop, starts and stops the match loop, requeues |
+| `QueueRunner.cs` | Queues, accepts the pop, starts and stops the match loop, retires, requeues, enforces the limits |
 | `RotationControl.cs` | Sends `/rotation Off` / `/rotation PvP` so RSR follows the match |
+| `LifestreamBridge.cs` | Sends `/li inn` through Lifestream IPC and waits for it |
 | `BotController.cs` | 250 ms loop: dead check, find the crystal, stand still, or ask for a path |
 | `VNavmesh.cs` | Wraps the vnavmesh IPC |
 | `Windows/MainWindow.cs` | Status, queue controls, settings, nearby-object table |

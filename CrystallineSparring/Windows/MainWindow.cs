@@ -129,7 +129,61 @@ public class MainWindow : Window, IDisposable
             candidatesLoaded = true;
         }
 
+        DrawLimits(queue);
+
         ImGui.TextDisabled("RSR: " + plugin.Rotation.Status);
+    }
+
+    private void DrawLimits(QueueRunner queue)
+    {
+        var limit = plugin.Configuration.MatchesToPlay;
+        ImGui.SetNextItemWidth(90);
+        if (ImGui.InputInt("Stop after N matches (0 = no limit)", ref limit))
+        {
+            plugin.Configuration.MatchesToPlay = Math.Max(0, limit);
+            plugin.Configuration.Save();
+        }
+
+        ImGui.SameLine();
+        ImGui.TextDisabled($"played {queue.MatchesPlayed}");
+
+        ImGui.SameLine();
+        if (ImGui.SmallButton("Reset count"))
+            queue.ResetMatches();
+
+        var retire = plugin.Configuration.RetireToInn;
+        if (ImGui.Checkbox("Retire to the inn between matches (Lifestream)", ref retire))
+        {
+            plugin.Configuration.RetireToInn = retire;
+            plugin.Configuration.Save();
+        }
+
+        ImGui.SameLine();
+        ImGui.TextDisabled(plugin.Lifestream.Available ? "Lifestream found" : "Lifestream not loaded");
+
+        var milestone = plugin.Configuration.StopAtSeriesRank > 0;
+        if (ImGui.Checkbox("Stop at PvP series rank (Malmstone)", ref milestone))
+        {
+            plugin.Configuration.StopAtSeriesRank = milestone
+                ? Math.Max(1, (int)queue.SeriesRank)
+                : 0;
+            plugin.Configuration.Save();
+        }
+
+        if (plugin.Configuration.StopAtSeriesRank > 0)
+        {
+            ImGui.SameLine();
+            var target = plugin.Configuration.StopAtSeriesRank;
+            ImGui.SetNextItemWidth(70);
+            if (ImGui.InputInt("target", ref target))
+            {
+                plugin.Configuration.StopAtSeriesRank = Math.Clamp(target, 1, 40);
+                plugin.Configuration.Save();
+            }
+        }
+
+        ImGui.SameLine();
+        ImGui.TextDisabled($"series rank {queue.SeriesRank}");
     }
 
     private void DrawMatchSection(MatchGate gate, BotController bot)

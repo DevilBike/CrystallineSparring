@@ -36,6 +36,18 @@ public class Configuration : IPluginConfiguration
     /// <summary>Drive Rotation Solver Reborn with /rotation commands when a match starts and ends.</summary>
     public bool ControlRsr { get; set; } = true;
 
+    /// <summary>After each match, teleport to the inn room with Lifestream before queueing again.</summary>
+    public bool RetireToInn { get; set; }
+
+    /// <summary>Stop after this many matches. 0 means no limit.</summary>
+    public int MatchesToPlay { get; set; }
+
+    /// <summary>Matches already played in this run, so the limit survives a plugin reload.</summary>
+    public int MatchesPlayed { get; set; }
+
+    /// <summary>Stop once the PvP series rank reaches this value. 0 means no milestone check.</summary>
+    public int StopAtSeriesRank { get; set; }
+
     [NonSerialized]
     private IDalamudPluginInterface pluginInterface = null!;
 

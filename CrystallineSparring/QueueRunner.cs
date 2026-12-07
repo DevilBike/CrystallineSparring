@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Enums;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
@@ -11,17 +12,21 @@ namespace CrystallineSparring;
 
 /// <summary>
 /// Queues for Crystalline Conflict through the game's own contents finder, accepts the pop,
-/// starts the bot when the match loads, and queues again once the match is over.
+/// starts the bot when the match loads, optionally retires to the inn, and queues again.
+/// It stops on a match count or a PvP series rank when one is set.
 /// </summary>
 public sealed class QueueRunner
 {
     private const long TickMs = 1000;
     private const long RetryMs = 8000;
+    private const long RetireGraceMs = 2000;
+    private const long RetireTimeoutMs = 180000;
 
     private readonly Configuration configuration;
     private readonly MatchGate gate;
     private readonly BotController bot;
     private readonly RotationControl rotation;
+    private readonly LifestreamBridge lifestream;
     private readonly IDataManager dataManager;
     private readonly IGameGui gameGui;
     private readonly ICondition condition;
@@ -35,11 +40,16 @@ public sealed class QueueRunner
     private bool acceptedThisPop;
     private int noneStreak;
 
+    private bool retirePending;
+    private bool retiring;
+    private long retireStarted;
+
     public QueueRunner(
         Configuration configuration,
         MatchGate gate,
         BotController bot,
         RotationControl rotation,
+        LifestreamBridge lifestream,
         IDataManager dataManager,
         IGameGui gameGui,
         ICondition condition,
@@ -49,6 +59,7 @@ public sealed class QueueRunner
         this.gate = gate;
         this.bot = bot;
         this.rotation = rotation;
+        this.lifestream = lifestream;
         this.dataManager = dataManager;
         this.gameGui = gameGui;
         this.condition = condition;
@@ -57,16 +68,23 @@ public sealed class QueueRunner
 
     public string Status { get; private set; } = "Queue off.";
     public bool Enabled => configuration.AutoQueue;
-    public string DutyName => string.IsNullOrEmpty(cachedDutyName) ? CachedDutyNameOrDefault : cachedDutyName;
+    public int MatchesPlayed => configuration.MatchesPlayed;
+    public byte SeriesRank { get; private set; }
+    public bool Travelling => retirePending || retiring;
 
-    private string CachedDutyNameOrDefault =>
-        string.IsNullOrEmpty(configuration.QueueDutyName) ? "not resolved" : configuration.QueueDutyName;
+    public string DutyName => string.IsNullOrEmpty(cachedDutyName)
+        ? (string.IsNullOrEmpty(configuration.QueueDutyName) ? "not resolved" : configuration.QueueDutyName)
+        : cachedDutyName;
 
     public void Start()
     {
         configuration.AutoQueue = true;
+        configuration.MatchesPlayed = 0;
         configuration.Save();
         lastAttempt = 0;
+        noneStreak = 0;
+        retirePending = false;
+        retiring = false;
         Status = "Queue starting.";
         log.Information("[Crystalline Sparring] queue started.");
     }
@@ -86,6 +104,13 @@ public sealed class QueueRunner
             Stop();
         else
             Start();
+    }
+
+    public void ResetMatches()
+    {
+        configuration.MatchesPlayed = 0;
+        configuration.Save();
+        Status = "Match count reset.";
     }
 
     public unsafe void CancelQueue()
@@ -109,7 +134,18 @@ public sealed class QueueRunner
             return;
         lastTick = now;
 
+        SeriesRank = ReadSeriesRank();
+
         HandleMatchTransition();
+
+        if (CheckStopConditions())
+            return;
+
+        if (retirePending || retiring)
+        {
+            TickRetire();
+            return;
+        }
 
         if (!configuration.AutoQueue)
         {
@@ -123,7 +159,7 @@ public sealed class QueueRunner
             return;
         }
 
-        if (condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.BoundByDuty])
+        if (condition[ConditionFlag.BoundByDuty])
         {
             Status = "In a duty - not queueing.";
             return;
@@ -209,6 +245,37 @@ public sealed class QueueRunner
         }
     }
 
+    private bool CheckStopConditions()
+    {
+        if (!configuration.AutoQueue || gate.IsMatch)
+            return false;
+
+        if (configuration.MatchesToPlay > 0 && configuration.MatchesPlayed >= configuration.MatchesToPlay)
+        {
+            StopWith($"Played {configuration.MatchesPlayed} match(es) - stopping.");
+            return true;
+        }
+
+        if (configuration.StopAtSeriesRank > 0 && SeriesRank >= configuration.StopAtSeriesRank)
+        {
+            StopWith($"PvP series rank {SeriesRank} reached - stopping.");
+            return true;
+        }
+
+        return false;
+    }
+
+    private void StopWith(string reason)
+    {
+        configuration.AutoQueue = false;
+        configuration.Save();
+        CancelQueue();
+        retirePending = false;
+        retiring = false;
+        Status = reason;
+        log.Information($"[Crystalline Sparring] {reason}");
+    }
+
     private void HandleMatchTransition()
     {
         var inMatch = gate.IsMatch;
@@ -219,7 +286,9 @@ public sealed class QueueRunner
 
         if (inMatch)
         {
-            log.Information($"[Crystalline Sparring] match started ({gate.Kind}).");
+            configuration.MatchesPlayed++;
+            configuration.Save();
+            log.Information($"[Crystalline Sparring] match started ({gate.Kind}), match {configuration.MatchesPlayed}.");
 
             if (configuration.ControlRsr)
                 rotation.Enable();
@@ -236,7 +305,56 @@ public sealed class QueueRunner
 
             if (bot.Enabled)
                 bot.Disable("Match over.");
+
+            if (configuration.RetireToInn)
+                retirePending = true;
         }
+    }
+
+    private void TickRetire()
+    {
+        if (gate.IsMatch || condition[ConditionFlag.BoundByDuty])
+            return;
+
+        if (retirePending)
+        {
+            retirePending = false;
+
+            if (!lifestream.Available)
+            {
+                Status = "Retire to inn is on, but Lifestream is not loaded.";
+                return;
+            }
+
+            if (!lifestream.Execute("inn"))
+            {
+                Status = "Lifestream refused the inn command.";
+                return;
+            }
+
+            retiring = true;
+            retireStarted = Environment.TickCount64;
+            Status = "Retiring to the inn.";
+            log.Information("[Crystalline Sparring] sent /li inn.");
+            return;
+        }
+
+        if (Environment.TickCount64 - retireStarted > RetireTimeoutMs)
+        {
+            retiring = false;
+            Status = "Lifestream timed out - queueing from here.";
+            log.Warning("[Crystalline Sparring] Lifestream did not finish in time.");
+            return;
+        }
+
+        if (!lifestream.Busy && Environment.TickCount64 - retireStarted > RetireGraceMs)
+        {
+            retiring = false;
+            Status = "At the inn.";
+            return;
+        }
+
+        Status = "Retiring to the inn.";
     }
 
     private unsafe bool Accept()
@@ -253,6 +371,19 @@ public sealed class QueueRunner
         Status = "Accepted the match.";
         log.Information("[Crystalline Sparring] accepted the duty pop.");
         return true;
+    }
+
+    private static unsafe byte ReadSeriesRank()
+    {
+        try
+        {
+            var profile = PvPProfile.Instance();
+            return profile == null ? (byte)0 : profile->GetSeriesCurrentRank();
+        }
+        catch
+        {
+            return 0;
+        }
     }
 
     private uint ResolveDuty()
