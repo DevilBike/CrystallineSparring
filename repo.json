@@ -4,7 +4,7 @@
   "Punchline": "Walks you onto the Tactical Crystal in Crystalline Conflict, queues for it, and keeps going.",
   "Description": "In Crystalline Conflict - custom, casual or ranked - walks your character onto the Tactical Crystal with vnavmesh and keeps you there. Combat is left to Rotation Solver Reborn, which this plugin switches on and off when a match starts and ends.\r\n\r\nWith auto-queue on, it queues through the game's own contents finder, accepts the pop, plays the match, and queues again when the match is over.",
   "InternalName": "CrystallineSparring",
-  "AssemblyVersion": "0.2.0.1",
+  "AssemblyVersion": "0.3.0.0",
   "RepoUrl": "https://github.com/DevilBike/CrystallineSparring",
   "ApplicableVersion": "any",
   "Tags": [
@@ -15,10 +15,10 @@
     "ranked"
   ],
   "DalamudApiLevel": 15,
-  "DownloadLinkInstall": "https://github.com/DevilBike/CrystallineSparring/releases/download/v0.2.0.1/latest.zip",
-  "DownloadLinkUpdate": "https://github.com/DevilBike/CrystallineSparring/releases/download/v0.2.0.1/latest.zip",
+  "DownloadLinkInstall": "https://github.com/DevilBike/CrystallineSparring/releases/download/v0.3.0.0/latest.zip",
+  "DownloadLinkUpdate": "https://github.com/DevilBike/CrystallineSparring/releases/download/v0.3.0.0/latest.zip",
   "DownloadCount": 0,
-  "LastUpdate": 1796650166,
+  "LastUpdate": 1796658173,
   "IconUrl": "",
   "IsHide": false,
   "IsTestingExclusive": false
