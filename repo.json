@@ -1,23 +1,24 @@
 {
   "Author": "DevilBike",
   "Name": "Crystalline Sparring",
-  "Punchline": "Walks you onto the Tactical Crystal in Crystalline Conflict custom matches.",
-  "Description": "In a Crystalline Conflict custom match, walks your character onto the Tactical Crystal with vnavmesh and keeps you there. Combat is left to Rotation Solver Reborn, which you turn on yourself.\r\n\r\nIt does nothing in casual or ranked Crystalline Conflict, and it switches off when you leave the match.",
+  "Punchline": "Walks you onto the Tactical Crystal in Crystalline Conflict, queues for it, and keeps going.",
+  "Description": "In Crystalline Conflict - custom, casual or ranked - walks your character onto the Tactical Crystal with vnavmesh and keeps you there. Combat is left to Rotation Solver Reborn, which this plugin switches on and off when a match starts and ends.\r\n\r\nWith auto-queue on, it queues through the game's own contents finder, accepts the pop, plays the match, and queues again when the match is over.",
   "InternalName": "CrystallineSparring",
-  "AssemblyVersion": "0.1.0.0",
+  "AssemblyVersion": "0.2.0.0",
   "RepoUrl": "https://github.com/DevilBike/CrystallineSparring",
   "ApplicableVersion": "any",
   "Tags": [
     "pvp",
     "crystal",
     "vnavmesh",
-    "custom-match"
+    "queue",
+    "ranked"
   ],
   "DalamudApiLevel": 15,
-  "DownloadLinkInstall": "https://github.com/DevilBike/CrystallineSparring/releases/download/v0.1.0.0/latest.zip",
-  "DownloadLinkUpdate": "https://github.com/DevilBike/CrystallineSparring/releases/download/v0.1.0.0/latest.zip",
+  "DownloadLinkInstall": "https://github.com/DevilBike/CrystallineSparring/releases/download/v0.2.0.0/latest.zip",
+  "DownloadLinkUpdate": "https://github.com/DevilBike/CrystallineSparring/releases/download/v0.2.0.0/latest.zip",
   "DownloadCount": 0,
-  "LastUpdate": 1796510208,
+  "LastUpdate": 1796650075,
   "IconUrl": "",
   "IsHide": false,
   "IsTestingExclusive": false
