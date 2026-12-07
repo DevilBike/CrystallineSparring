@@ -9,7 +9,8 @@ Last updated: 2026-12-07 by agent
   `/rotation` commands are all written and compile.
 - Not working / unverified: nothing has been run in the game. The queue call, the accept callback and
   the `/rotation` handoff are all untested at runtime. Queueing for a PvP duty through `QueueDuties`
-  in particular is unproven — if it does not start a queue, that is the first thing to look at.
+  in particular is unproven — 0.2.0.1 reports "the queue did not start" instead of claiming success,
+  so that status line is the first thing to read.
 - Last real-surface test: none — no match run since 0.2.0.0.
 
 ## Run it

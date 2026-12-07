@@ -33,6 +33,7 @@ public sealed class QueueRunner
     private string cachedDutyName = string.Empty;
     private bool wasInMatch;
     private bool acceptedThisPop;
+    private int noneStreak;
 
     public QueueRunner(
         Configuration configuration,
@@ -147,9 +148,14 @@ public sealed class QueueRunner
             if (state != ContentsFinderQueueState.Ready)
                 acceptedThisPop = false;
 
+            if (state != ContentsFinderQueueState.None)
+                noneStreak = 0;
+
             switch (state)
             {
                 case ContentsFinderQueueState.None:
+                    noneStreak++;
+
                     if (now - lastAttempt >= RetryMs)
                     {
                         lastAttempt = now;
@@ -163,10 +169,14 @@ public sealed class QueueRunner
                         var entries = stackalloc uint[1];
                         entries[0] = duty;
                         finder->GetQueueInfo()->QueueDuties(entries, 1, 0);
-                        Status = $"Queued for {DutyName}.";
+                        Status = $"Asked the game to queue for {DutyName}.";
                         log.Information($"[Crystalline Sparring] queueing for {DutyName} ({duty}).");
+                        return;
                     }
 
+                    Status = noneStreak >= 3
+                        ? $"The queue did not start after {noneStreak} tries - try another duty in the dropdown."
+                        : $"Waiting for the queue to start ({noneStreak}).";
                     return;
 
                 case ContentsFinderQueueState.Pending:
