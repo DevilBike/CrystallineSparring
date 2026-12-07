@@ -50,23 +50,23 @@ public sealed class BotController : IDisposable
             return;
         lastTick = now;
 
-        if (!gate.Evaluate())
+        if (!gate.Evaluate() || (gate.Kind == MatchKind.Ranked && !configuration.ActInRanked))
         {
             if (Enabled)
             {
-                Disable("Left the custom match - stopped.");
+                Disable("Left the match - stopped.");
                 return;
             }
 
             Status = gate.TerritoryId == 0
                 ? "Not in a territory."
-                : $"{gate.TerritoryName}: not a PvP custom match (intended use {gate.IntendedUse}).";
+                : $"{gate.TerritoryName}: not a Crystalline Conflict match (intended use {gate.IntendedUse}).";
             return;
         }
 
         if (!Enabled)
         {
-            Status = $"{gate.TerritoryName}: custom match, bot is off.";
+            Status = $"{gate.TerritoryName}: {(gate.Kind == MatchKind.Custom ? "custom match" : "ranked match")}, bot is off.";
             return;
         }
 
@@ -143,11 +143,11 @@ public sealed class BotController : IDisposable
 
     public void Enable()
     {
-        if (!gate.Evaluate() || !gate.IsCustomMatch)
+        if (!gate.Evaluate() || (gate.Kind == MatchKind.Ranked && !configuration.ActInRanked))
         {
             Status = gate.TerritoryId == 0
                 ? "Refused: not in a territory."
-                : $"Refused: {gate.TerritoryName} is not a PvP custom match.";
+                : $"Refused: {gate.TerritoryName} is not a Crystalline Conflict match.";
             log.Information($"[Crystalline Sparring] enable refused: {Status}");
             return;
         }

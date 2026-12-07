@@ -3,10 +3,17 @@ using Lumina.Excel.Sheets;
 
 namespace CrystallineSparring;
 
+public enum MatchKind
+{
+    None,
+    Custom,
+    Ranked,
+}
+
 /// <summary>
 /// Decides whether the character is in a territory where the bot is allowed to act.
 /// Crystalline Conflict custom matches use TerritoryIntendedUse 37; the casual and ranked
-/// queue uses 28, and every other duty or zone uses something else again.
+/// queue uses 28. Everything else is left alone.
 /// </summary>
 public sealed class MatchGate
 {
@@ -29,12 +36,15 @@ public sealed class MatchGate
     public uint TerritoryId { get; private set; }
     public uint IntendedUse { get; private set; }
     public string TerritoryName { get; private set; } = "nowhere";
-    public bool IsCustomMatch { get; private set; }
+    public MatchKind Kind { get; private set; }
+
+    public bool IsMatch => Kind != MatchKind.None;
+    public bool IsCustomMatch => Kind == MatchKind.Custom;
 
     /// <summary>Re-reads the current territory. Called every tick, so it follows zone changes.</summary>
     public bool Evaluate()
     {
-        IsCustomMatch = false;
+        Kind = MatchKind.None;
         TerritoryId = clientState.TerritoryType;
 
         if (TerritoryId == 0)
@@ -54,7 +64,13 @@ public sealed class MatchGate
 
         TerritoryName = row.PlaceName.Value.Name.ToString();
         IntendedUse = row.TerritoryIntendedUse.RowId;
-        IsCustomMatch = IntendedUse == CustomMatch;
+
+        Kind = IntendedUse switch
+        {
+            CustomMatch => MatchKind.Custom,
+            CasualAndRanked => MatchKind.Ranked,
+            _ => MatchKind.None,
+        };
 
         if (IntendedUse != lastLoggedUse)
         {
@@ -62,6 +78,6 @@ public sealed class MatchGate
             log.Debug($"[Crystalline Sparring] territory {TerritoryId} ({TerritoryName}) intended use {IntendedUse}");
         }
 
-        return IsCustomMatch;
+        return IsMatch;
     }
 }

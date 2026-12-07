@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using CrystallineSparring;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
 
@@ -11,13 +12,15 @@ public class MainWindow : Window, IDisposable
 {
     private readonly Plugin plugin;
     private string crystalNameBuffer;
+    private List<(uint Id, string Name)> dutyCandidates = new();
+    private bool candidatesLoaded;
 
     public MainWindow(Plugin plugin)
         : base("Crystalline Sparring##csMain", ImGuiWindowFlags.NoScrollbar)
     {
         SizeConstraints = new WindowSizeConstraints
         {
-            MinimumSize = new Vector2(380, 260),
+            MinimumSize = new Vector2(400, 300),
             MaximumSize = new Vector2(float.MaxValue, float.MaxValue),
         };
 
@@ -33,35 +36,123 @@ public class MainWindow : Window, IDisposable
     {
         var bot = plugin.Bot;
         var gate = plugin.Gate;
+        var queue = plugin.Queue;
 
+        DrawBotSection(bot);
+        ImGui.Separator();
+        DrawQueueSection(gate, queue);
+        ImGui.Separator();
+        DrawMatchSection(gate, bot);
+        ImGui.Separator();
+        DrawSettings();
+        ImGui.Separator();
+
+        if (ImGui.CollapsingHeader("Nearby objects"))
+            DrawObjectTable();
+    }
+
+    private void DrawBotSection(BotController bot)
+    {
         if (bot.Enabled)
-            ImGui.TextColored(new Vector4(0.45f, 0.9f, 0.45f, 1f), "Running");
+            ImGui.TextColored(new Vector4(0.45f, 0.9f, 0.45f, 1f), "Moving");
         else
             ImGui.TextColored(new Vector4(0.9f, 0.75f, 0.35f, 1f), "Stopped");
 
         ImGui.SameLine();
         ImGui.TextWrapped(bot.Status);
 
-        if (ImGui.Button(bot.Enabled ? "Stop" : "Start"))
+        if (ImGui.Button(bot.Enabled ? "Stop walking" : "Start walking"))
             bot.Toggle();
+    }
+
+    private void DrawQueueSection(MatchGate gate, QueueRunner queue)
+    {
+        if (queue.Enabled)
+            ImGui.TextColored(new Vector4(0.45f, 0.9f, 0.45f, 1f), "Queue on");
+        else
+            ImGui.TextColored(new Vector4(0.7f, 0.7f, 0.7f, 1f), "Queue off");
 
         ImGui.SameLine();
-        ImGui.TextDisabled("/ccspar on | /ccspar off");
+        ImGui.TextWrapped(queue.Status);
 
-        ImGui.Separator();
+        if (ImGui.Button(queue.Enabled ? "Stop queueing" : "Queue and play"))
+            queue.Toggle();
 
+        ImGui.SameLine();
+        ImGui.TextDisabled("/ccspar queue | /ccspar unqueue");
+
+        var autoQueue = plugin.Configuration.AutoQueue;
+        if (ImGui.Checkbox("Keep queueing after each match", ref autoQueue))
+        {
+            plugin.Configuration.AutoQueue = autoQueue;
+            plugin.Configuration.Save();
+        }
+
+        ImGui.SameLine();
+        var autoStart = plugin.Configuration.AutoStartBot;
+        if (ImGui.Checkbox("Start walking automatically", ref autoStart))
+        {
+            plugin.Configuration.AutoStartBot = autoStart;
+            plugin.Configuration.Save();
+        }
+
+        ImGui.SameLine();
+        var controlRsr = plugin.Configuration.ControlRsr;
+        if (ImGui.Checkbox("Switch RSR on/off", ref controlRsr))
+        {
+            plugin.Configuration.ControlRsr = controlRsr;
+            plugin.Configuration.Save();
+        }
+
+        if (!candidatesLoaded)
+        {
+            dutyCandidates = plugin.Queue.FindDutyCandidates("Crystalline");
+            candidatesLoaded = true;
+        }
+
+        ImGui.SetNextItemWidth(320);
+        if (ImGui.BeginCombo("Duty", queue.DutyName))
+        {
+            foreach (var (id, name) in dutyCandidates)
+            {
+                if (ImGui.Selectable($"{name}  #{id}##{id}", plugin.Configuration.QueueDutyId == id))
+                    plugin.Queue.SetDuty(id, name);
+            }
+
+            ImGui.EndCombo();
+        }
+
+        ImGui.SameLine();
+        if (ImGui.SmallButton("Refresh"))
+        {
+            dutyCandidates = plugin.Queue.FindDutyCandidates("Crystalline");
+            candidatesLoaded = true;
+        }
+
+        ImGui.TextDisabled("RSR: " + plugin.Rotation.Status);
+    }
+
+    private void DrawMatchSection(MatchGate gate, BotController bot)
+    {
         ImGui.Text("Match");
         ImGui.Text($"Territory: {gate.TerritoryName} ({gate.TerritoryId})");
-        ImGui.Text($"Intended use: {gate.IntendedUse}");
-        ImGui.Text($"Custom match: {(gate.IsCustomMatch ? "yes" : "no")}");
+        ImGui.Text($"Intended use: {gate.IntendedUse}  -  kind: {gate.Kind}");
 
         if (bot.HasCrystal)
             ImGui.Text($"Crystal: {bot.CrystalDistance:F1} y away");
 
         ImGui.Text($"vnavmesh: {(plugin.Nav.Available ? (plugin.Nav.IsReady ? "ready" : "building mesh") : "not available")}");
 
-        ImGui.Separator();
+        var actInRanked = plugin.Configuration.ActInRanked;
+        if (ImGui.Checkbox("Act in casual and ranked matches", ref actInRanked))
+        {
+            plugin.Configuration.ActInRanked = actInRanked;
+            plugin.Configuration.Save();
+        }
+    }
 
+    private void DrawSettings()
+    {
         ImGui.Text("Settings");
 
         ImGui.SetNextItemWidth(220);
@@ -86,11 +177,6 @@ public class MainWindow : Window, IDisposable
             plugin.Configuration.RepathDistance = repath;
             plugin.Configuration.Save();
         }
-
-        ImGui.Separator();
-
-        if (ImGui.CollapsingHeader("Nearby objects"))
-            DrawObjectTable();
     }
 
     private void DrawObjectTable()

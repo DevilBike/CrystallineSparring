@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.1.0.0</Version>
+    <Version>0.2.0.0</Version>
     <Author>DevilBike</Author>
     <Name>Crystalline Sparring</Name>
-    <Punchline>Walks you onto the Tactical Crystal in Crystalline Conflict custom matches.</Punchline>
-    <Description>In a Crystalline Conflict custom match, walks your character onto the Tactical Crystal with vnavmesh and keeps you there. Combat is left to Rotation Solver Reborn, which you turn on yourself.
+    <Punchline>Walks you onto the Tactical Crystal in Crystalline Conflict, queues for it, and keeps going.</Punchline>
+    <Description>In Crystalline Conflict - custom, casual or ranked - walks your character onto the Tactical Crystal with vnavmesh and keeps you there. Combat is left to Rotation Solver Reborn, which this plugin switches on and off when a match starts and ends.
 
-It does nothing in casual or ranked Crystalline Conflict, and it switches off when you leave the match.</Description>
+With auto-queue on, it queues through the game's own contents finder, accepts the pop, plays the match, and queues again when the match is over.</Description>
     <RepoUrl>https://github.com/DevilBike/CrystallineSparring</RepoUrl>
-    <Tags>pvp;crystal;vnavmesh;custom-match</Tags>
+    <Tags>pvp;crystal;vnavmesh;queue;ranked</Tags>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 </Project>

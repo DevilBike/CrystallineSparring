@@ -16,6 +16,8 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static IObjectTable ObjectTable { get; private set; } = null!;
     [PluginService] internal static IDataManager DataManager { get; private set; } = null!;
     [PluginService] internal static IFramework Framework { get; private set; } = null!;
+    [PluginService] internal static IGameGui GameGui { get; private set; } = null!;
+    [PluginService] internal static ICondition Condition { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
 
     private const string CommandName = "/ccspar";
@@ -24,6 +26,8 @@ public sealed class Plugin : IDalamudPlugin
     public MatchGate Gate { get; }
     public VNavmesh Nav { get; }
     public BotController Bot { get; }
+    public QueueRunner Queue { get; }
+    public RotationControl Rotation { get; }
     public MainWindow MainWindow { get; }
 
     public readonly WindowSystem WindowSystem = new("CrystallineSparring");
@@ -36,13 +40,15 @@ public sealed class Plugin : IDalamudPlugin
         Gate = new MatchGate(ClientState, DataManager, Log);
         Nav = new VNavmesh(PluginInterface, Log);
         Bot = new BotController(Configuration, Gate, Nav, ObjectTable, Log);
+        Rotation = new RotationControl(CommandManager, Log);
+        Queue = new QueueRunner(Configuration, Gate, Bot, Rotation, DataManager, GameGui, Condition, Log);
 
         MainWindow = new MainWindow(this);
         WindowSystem.AddWindow(MainWindow);
 
         CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = "Open the window. Also: /ccspar on, /ccspar off.",
+            HelpMessage = "Open the window. Also: /ccspar on, /ccspar off, /ccspar queue, /ccspar unqueue.",
         });
 
         PluginInterface.UiBuilder.Draw += WindowSystem.Draw;
@@ -67,7 +73,11 @@ public sealed class Plugin : IDalamudPlugin
         CommandManager.RemoveHandler(CommandName);
     }
 
-    private void OnFrameworkUpdate(IFramework framework) => Bot.Tick();
+    private void OnFrameworkUpdate(IFramework framework)
+    {
+        Bot.Tick();
+        Queue.Tick();
+    }
 
     private void OnCommand(string command, string args)
     {
@@ -79,6 +89,12 @@ public sealed class Plugin : IDalamudPlugin
             case "off":
             case "stop":
                 Bot.Disable();
+                break;
+            case "queue":
+                Queue.Start();
+                break;
+            case "unqueue":
+                Queue.Stop();
                 break;
             default:
                 MainWindow.Toggle();

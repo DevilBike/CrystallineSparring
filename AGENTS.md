@@ -6,7 +6,7 @@ Read `HANDOFF.md` first. It has the current state; this file has the rules.
 
 | Path | What |
 |---|---|
-| `CrystallineSparring/` | the Dalamud plugin project (C# / .NET 10) |
+| `CrystallineSparring/` | the Dalamud plugin project (C# / .NET 10, unsafe allowed) |
 | `.github/workflows/` | `verify.yml` hygiene, `build.yml`, `release.yml` |
 | `repo.json` | plugin repository manifest XIVLauncher reads |
 
@@ -17,30 +17,33 @@ Read `HANDOFF.md` first. It has the current state; this file has the rules.
 dotnet build CrystallineSparring/CrystallineSparring.csproj -c Release
 # output package: CrystallineSparring/bin/Release/CrystallineSparring/latest.zip
 
-# release: tag, push, the workflow publishes latest.zip and rewrites repo.json
-git tag v0.1.0.0; git push origin v0.1.0.0
+# release: bump Version in CrystallineSparring.csproj, commit, then
+git tag v0.2.0.0; git push origin main v0.2.0.0
 ```
 
 ## Constraints
 
-- Custom matches only: the gate is `TerritoryIntendedUse == 37`. Never widen it to 28 (casual and
-  ranked) — that was declined.
-- Never try to flip Rotation Solver Reborn's state over IPC; it ignores it in PvP by design. The user
-  turns RSR on by hand.
-- Combat, targeting and rotation logic stay out of this plugin.
+- Scope is custom (37), casual and ranked (28) Crystalline Conflict. Do not add other duties.
+- Combat logic stays out of this plugin; it only sends `/rotation` commands to RSR.
+- Do not try to flip RSR over IPC in PvP — RSR blocks that on purpose. The chat command is the
+  supported path and needs no fork.
+- Auto-queue must never fire while bound by another duty, and must stop when the user turns it off.
 
 ## Gotchas
 
-- `IClientState.TerritoryType` is `uint` in API 15, and `TerritoryType.TerritoryIntendedUse` is a link
-  sheet, so compare `row.TerritoryIntendedUse.RowId`.
+- In this Dalamud, `ContentsFinder.QueueDuties` does not exist: the queue calls live on
+  `ContentsFinderQueueInfo`, reached with `ContentsFinder.Instance()->GetQueueInfo()`.
+- `IGameGui.GetAddonByName` returns `AtkUnitBasePtr`; cast via `.Address` to `AtkUnitBase*`.
+- `IClientState.TerritoryType` is `uint`, and `TerritoryType.TerritoryIntendedUse` is a link sheet, so
+  compare `row.TerritoryIntendedUse.RowId`.
 - vnavmesh IPC is `Nav.IsReady`, `SimpleMove.PathfindAndMoveCloseTo(Vector3, bool)`, `Path.IsRunning`,
   `Path.Stop`. Missing vnavmesh throws rather than returning null, so every call is wrapped.
-- The build needs TLS for NuGet; if a sandbox blocks it, run restore once with full access.
+- The build needs TLS for NuGet; the sandbox may block it, so a first restore may need full access.
 
 ## Done means
 
 - `dotnet build ... -c Release` exits 0 with no errors, and its output is quoted.
 - `latest.zip` exists and contains the `.dll` and `.json`.
-- The in-game proof (custom match, character walks to the crystal) is quoted, or the reply says
-  "unverified" and what is missing.
+- The in-game proof (a queued match: pop accepted, character walks to the crystal) is quoted, or the
+  reply says "unverified" and what is missing.
 - `HANDOFF.md` updated with what changed and what is still unverified.
